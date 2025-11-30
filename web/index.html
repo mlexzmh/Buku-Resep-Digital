@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard</title>
+    <link rel="shortcut icon" href="images/buku resep digi.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="logo">
+          <div class="logo-box">🍽️</div>
+          <span>Buku Resep Digital</span>
+        </div>
+        <div class="nav-menu">
+          <a href="index.html" class="nav-link active">Beranda</a>
+          <a href="shopping.html" class="nav-link">Belanja</a>
+          <a href="planner.html" class="nav-link">Jadwal</a>
+          <a href="profile.html" class="nav-link">Profil</a>
+        </div>
+        <div class="user-info">
+          <a href="notifications.html" class="nav-link" style="position: relative; text-decoration: none"> 🔔 <span id="notifBadge" class="notif-badge" style="display: none">0</span> </a>
+          <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">🌙</button>
+          <a href="add.html" class="btn btn-primary btn-sm">+ Buat</a>
+        </div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div style="margin-bottom: 30px">
+        <h2 style="font-size: 24px; margin-bottom: 5px">Halo, <span id="welcomeName" style="color: var(--primary)">Koki</span>! 👋</h2>
+        <p style="color: var(--text-muted)">Mau masak apa hari ini?</p>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="stat-icon bg-orange">📚</div>
+          <div class="stat-text">
+            <h3 id="totalRecipesCount">0</h3>
+            <p>Total Resep</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon bg-blue">❤️</div>
+          <div class="stat-text">
+            <h3 id="totalFavCount">0</h3>
+            <p>Favorit</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon bg-green">🛒</div>
+          <div class="stat-text">
+            <h3 id="totalShopCount">0</h3>
+            <p>Belanjaan</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--border)">
+        <button class="nav-link active" onclick="switchTab('explore')" id="tabExplore" style="background: none; border: none; cursor: pointer">Jelajah</button>
+        <button class="nav-link" onclick="switchTab('feed')" id="tabFeed" style="background: none; border: none; cursor: pointer">Feed Teman</button>
+      </div>
+
+      <div class="toolbar" id="filterBar">
+        <div class="search-wrapper"><span class="search-icon">🔍</span><input type="text" class="search-input" placeholder="Cari resep..." id="search" oninput="applyFilters()" /></div>
+        <div class="search-wrapper"><span class="search-icon">🥕</span><input type="text" class="search-input" placeholder="Bahan di kulkas..." id="pantryInput" oninput="applyFilters()" /></div>
+        <select id="filterCategory" class="filter-select" onchange="applyFilters()">
+          <option value="all">Semua Kategori</option>
+          <option value="Makanan">Makanan</option>
+          <option value="Minuman">Minuman</option>
+          <option value="Cemilan">Cemilan</option>
+        </select>
+        <select id="sortBy" class="filter-select" onchange="applyFilters()">
+          <option value="newest">Terbaru</option>
+          <option value="rating">Rating</option>
+          <option value="fastest">Tercepat</option>
+        </select>
+      </div>
+
+      <div id="loading" style="display: none; text-align: center; padding: 40px; color: var(--text-muted)">Sedang memuat data...</div>
+      <div class="card-grid" id="recipeList"></div>
+    </div>
+    <script src="/eel.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/index.js"></script>
+  </body>
+</html>

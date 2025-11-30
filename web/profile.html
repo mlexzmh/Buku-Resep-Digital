@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Profil</title>
+    <link rel="shortcut icon" href="images/buku resep digi.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="logo">
+          <div class="logo-box">👤</div>
+          <span>Buku Resep Digital</span>
+        </div>
+        <div class="nav-menu">
+          <a href="index.html" class="nav-link">Dashboard</a>
+          <a href="shopping.html" class="nav-link">Belanja</a>
+          <a href="planner.html" class="nav-link">Jadwal</a>
+          <a href="profile.html" class="nav-link active">Profil</a>
+        </div>
+        <div class="user-info">
+          <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">🌙</button>
+          <a href="settings.html" class="nav-link" style="font-size: 20px">⚙️</a>
+          <button onclick="logout()" class="btn btn-danger btn-sm">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="content-box" style="text-align: center; border-radius: 16px 16px 0 0; border-bottom: none">
+        <div style="position: relative; display: inline-block">
+          <img id="profilePic" src="images/default_user.png" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid var(--bg-body)" />
+          <label
+            id="editPicBtn"
+            for="uploadPic"
+            style="position: absolute; bottom: 0; right: 0; background: var(--primary); color: white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer"
+            >📷</label
+          >
+          <input type="file" id="uploadPic" style="display: none" accept="image/*" onchange="changeProfilePic()" />
+        </div>
+
+        <h2 id="displayName" style="margin: 10px 0 2px; color: var(--text-main)">User</h2>
+
+        <div style="display: flex; justify-content: center; gap: 30px; margin: 15px 0">
+          <div style="text-align: center; cursor: pointer" onclick="openFollowList('followers')">
+            <strong style="font-size: 18px; color: var(--primary)"><span id="followers">0</span></strong
+            ><br />
+            <small style="color: var(--text-muted)">Pengikut</small>
+          </div>
+          <div style="text-align: center; cursor: pointer" onclick="openFollowList('following')">
+            <strong style="font-size: 18px; color: var(--primary)"><span id="following">0</span></strong
+            ><br />
+            <small style="color: var(--text-muted)">Mengikuti</small>
+          </div>
+        </div>
+
+        <div id="levelBadge"></div>
+        <div class="xp-container">
+          <div class="xp-bar-bg"><div id="xpFill" class="xp-bar-fill" style="width: 0%"></div></div>
+          <div id="xpText" class="xp-text">0 XP</div>
+        </div>
+
+        <div id="myProfileActions" style="margin: 20px 0; display: flex; gap: 10px; justify-content: center">
+          <a href="collections.html" class="btn btn-secondary btn-sm" style="border-radius: 50px">📂 Koleksi</a>
+          <button onclick="openSearchUser()" class="btn btn-primary btn-sm" style="border-radius: 50px">🔍 Cari Teman</button>
+        </div>
+
+        <button id="btnFollowAction" onclick="toggleFollow()" class="btn btn-primary" style="display: none; margin: 20px auto">Ikuti</button>
+
+        <div style="display: flex; border-bottom: 1px solid var(--border); margin-top: 20px">
+          <button class="nav-link active" onclick="showSection('myRecipes')" id="btnMy" style="flex: 1; border-radius: 0">Resep</button>
+          <button class="nav-link" onclick="showSection('favorites')" id="btnFav" style="flex: 1; border-radius: 0">Favorit</button>
+        </div>
+      </div>
+      <div class="content-box" style="margin-top: 0; border-radius: 0 0 16px 16px; border-top: none; min-height: 400px">
+        <div class="card-grid" id="recipeList"></div>
+      </div>
+    </div>
+
+    <div id="userModal" class="modal-overlay">
+      <div class="modal-box">
+        <h3 class="modal-title" id="modalTitle">Cari Teman</h3>
+        <div id="searchContainer" style="display: flex; gap: 10px; margin-bottom: 15px">
+          <input type="text" id="searchUserVal" class="modal-select" placeholder="Username..." />
+          <button onclick="searchUsers()" class="btn btn-primary">Cari</button>
+        </div>
+        <div id="userResults" class="modal-list-container" style="border: none"></div>
+        <button onclick="document.getElementById('userModal').style.display='none'" class="btn btn-secondary btn-block" style="margin-top: 15px">Tutup</button>
+      </div>
+    </div>
+
+    <script src="/eel.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/profile.js"></script>
+  </body>
+</html>

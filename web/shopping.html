@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Belanja</title>
+    <link rel="shortcut icon" href="images/buku resep digi.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="logo">
+          <div class="logo-box">🛒</div>
+          <span>Buku Resep Digital</span>
+        </div>
+        <div class="nav-menu">
+          <a href="index.html" class="nav-link">Dashboard</a>
+          <a href="shopping.html" class="nav-link active">Belanja</a>
+          <a href="planner.html" class="nav-link">Jadwal</a>
+          <a href="profile.html" class="nav-link">Profil</a>
+        </div>
+        <div class="user-info">
+          <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">🌙</button>
+          <a href="index.html" class="nav-link">Kembali</a>
+        </div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div class="page-title">
+          <h2>Daftar Belanja</h2>
+          <p>Checklist bahan yang perlu dibeli.</p>
+        </div>
+        <button onclick="clearList()" class="btn btn-danger btn-sm">Hapus Semua</button>
+      </div>
+      <div class="content-box">
+        <div style="display: flex; gap: 10px; margin-bottom: 30px">
+          <input type="text" id="newItem" class="form-control" placeholder="Tambah item manual..." />
+          <button onclick="addManualItem()" class="btn btn-primary">Tambah</button>
+        </div>
+        <ul id="shoppingList" style="list-style: none; padding: 0"></ul>
+        <div id="emptyMsg" style="text-align: center; color: var(--text-muted); display: none; padding: 20px">Keranjang kosong.</div>
+      </div>
+    </div>
+    <script src="/eel.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/shopping.js"></script>
+  </body>
+</html>

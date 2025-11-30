@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Notifikasi</title>
+    <link rel="shortcut icon" href="images/buku resep digi.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="logo">🔔 Notifikasi</div>
+        <div class="user-info"><a href="index.html" class="nav-link">Kembali</a></div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="content-box" style="max-width: 600px">
+        <div id="notifList"></div>
+      </div>
+    </div>
+    <script src="/eel.js"></script>
+    <script src="js/theme.js"></script>
+    <script>
+      const username = localStorage.getItem("username");
+      async function loadNotifs() {
+        let data = await eel.get_notifs(username)();
+        let html = "";
+        if (data.length === 0) html = "<p style='text-align:center'>Tidak ada notifikasi.</p>";
+        data.forEach((n) => {
+          let icon = n.type === "success" ? "✅" : n.type === "info" ? "ℹ️" : "📢";
+          html += `<div class="notif-item ${n.is_read ? "" : "unread"}"><div class="notif-icon">${icon}</div><div class="notif-content"><h4>${n.message}</h4><p>${n.created_at}</p></div></div>`;
+        });
+        document.getElementById("notifList").innerHTML = html;
+      }
+      loadNotifs();
+    </script>
+  </body>
+</html>

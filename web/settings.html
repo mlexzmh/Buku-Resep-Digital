@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pengaturan</title>
+    <link rel="shortcut icon" href="images/buku resep digi.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="logo">
+          <div class="logo-box">⚙️</div>
+          <span>Buku Resep Digital</span>
+        </div>
+        <div class="nav-menu">
+          <a href="index.html" class="nav-link">Dashboard</a>
+          <a href="shopping.html" class="nav-link">Belanja</a>
+          <a href="planner.html" class="nav-link">Jadwal</a>
+          <a href="profile.html" class="nav-link">Profil</a>
+        </div>
+        <div class="user-info">
+          <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">🌙</button>
+          <a href="add.html" class="btn btn-primary btn-sm">+ Buat</a>
+        </div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div class="page-title">
+          <h2>Pengaturan Akun</h2>
+          <p>Kelola data dan keamanan.</p>
+        </div>
+      </div>
+      <div class="content-box">
+        <h3 style="margin-bottom: 20px; color: var(--text-main)">Biodata</h3>
+        <div class="form-group"><label>Nama Lengkap</label><input type="text" id="fullname" class="form-control" /></div>
+        <div class="form-group"><label>No HP</label><input type="text" id="phone" class="form-control" /></div>
+        <button onclick="saveBio()" class="btn btn-primary" style="margin-bottom: 40px">Simpan Biodata</button>
+
+        <h3 style="margin-bottom: 20px; color: var(--text-main)">Keamanan</h3>
+        <div class="form-group"><label>Password Lama</label><input type="password" id="oldPass" class="form-control" /></div>
+        <div class="form-group"><label>Password Baru</label><input type="password" id="newPass" class="form-control" /></div>
+        <button onclick="changePassword()" class="btn btn-secondary" style="margin-bottom: 40px">Ganti Password</button>
+
+        <h3 style="margin-bottom: 20px; color: var(--danger)">Plis jangan hapus akun dong. Emang ga kangen nanti sama aku?</h3>
+        <div style="display: flex; gap: 10px">
+          <input type="password" id="delPass" class="form-control" placeholder="Password Konfirmasi" />
+          <button onclick="deleteAccount()" class="btn btn-danger">Hapus Akun</button>
+        </div>
+      </div>
+    </div>
+    <script src="/eel.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/settings.js"></script>
+  </body>
+</html>

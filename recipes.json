@@ -1,0 +1,26 @@
+[
+    {
+        "id": 1,
+        "title": "Ayam Goreng",
+        "category": "Makanan",
+        "image": "ayam.jpg",
+        "ingredients": "Ayam, garam, minyak",
+        "steps": "Goreng ayam sampai matang dan krispi."
+    },
+    {
+        "id": 2,
+        "title": "Ayam Bakar",
+        "category": "Makanan",
+        "image": "ayam.jpeg",
+        "ingredients": "Ayam, bumbu kecap, mentega",
+        "steps": "Bakar ayam sambil diolesi bumbu."
+    },
+    {
+        "id": 3,
+        "title": "Es Teh Manis",
+        "category": "Minuman",
+        "image": "esteh.jpg",
+        "ingredients": "Teh, gula, air",
+        "steps": "Seduh teh lalu tambahkan gula dan es batu."
+    }
+]

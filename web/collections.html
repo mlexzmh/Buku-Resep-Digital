@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Koleksi Saya</title>
+    <link rel="shortcut icon" href="images/buku resep digi.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="logo">📂 Koleksi</div>
+        <div class="user-info"><a href="profile.html" class="nav-link">Kembali</a></div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <h2>Koleksi Resepku</h2>
+        <button onclick="newCollection()" class="btn btn-primary">+ Buat Koleksi</button>
+      </div>
+      <div class="collection-grid" id="colList"></div>
+
+      <div id="colItemsArea" style="display: none; margin-top: 40px; border-top: 1px dashed var(--border); padding-top: 20px">
+        <h3 id="colTitleName">Isi Koleksi</h3>
+        <button onclick="closeColView()" class="btn btn-secondary btn-sm" style="margin-bottom: 15px">Tutup</button>
+        <div class="card-grid" id="colItemsGrid"></div>
+      </div>
+    </div>
+    <script src="/eel.js"></script>
+    <script src="js/theme.js"></script>
+    <script>
+      const username = localStorage.getItem("username");
+
+      async function loadCol() {
+        let cols = await eel.get_my_collections(username)();
+        let html = "";
+        if (cols.length === 0) html = "<p>Belum ada koleksi.</p>";
+        cols.forEach((c) => {
+          html += `<div class="collection-card" onclick="viewCol(${c.id}, '${c.name}')">
+                    <button class="btn-delete-col" onclick="event.stopPropagation(); delCol(${c.id})">&times;</button>
+                    <div class="collection-icon">📁</div><h3>${c.name}</h3>
+                </div>`;
+        });
+        document.getElementById("colList").innerHTML = html;
+      }
+
+      async function newCollection() {
+        let name = prompt("Nama Koleksi Baru:");
+        if (name) {
+          await eel.create_collection(username, name)();
+          loadCol();
+        }
+      }
+
+      async function delCol(id) {
+        if (confirm("Hapus koleksi ini?")) {
+          await eel.delete_collection(id)();
+          loadCol();
+        }
+      }
+
+      async function viewCol(id, name) {
+        let items = await eel.get_collection_items(id)();
+        document.getElementById("colItemsArea").style.display = "block";
+        document.getElementById("colTitleName").innerText = "Isi Koleksi: " + name;
+        let grid = document.getElementById("colItemsGrid");
+        grid.innerHTML = "";
+
+        if (items.length === 0) grid.innerHTML = "<p>Koleksi ini masih kosong.</p>";
+
+        items.forEach((r) => {
+          grid.innerHTML += `
+                    <div class="card">
+                        <div class="card-img-container"><img src="images/${r.image}" class="card-img"></div>
+                        <div class="card-content">
+                            <h3 class="card-title">${r.title}</h3>
+                            <a href="detail.html?id=${r.id}" class="btn-card">Lihat</a>
+                        </div>
+                    </div>`;
+        });
+
+        document.getElementById("colItemsArea").scrollIntoView({ behavior: "smooth" });
+      }
+
+      function closeColView() {
+        document.getElementById("colItemsArea").style.display = "none";
+      }
+
+      loadCol();
+    </script>
+  </body>
+</html>

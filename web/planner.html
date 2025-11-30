@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Jadwal</title>
+    <link rel="shortcut icon" href="images/buku resep digi.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="logo">
+          <div class="logo-box">📅</div>
+          <span>Buku Resep Digital</span>
+        </div>
+        <div class="nav-menu">
+          <a href="index.html" class="nav-link">Dashboard</a>
+          <a href="shopping.html" class="nav-link">Belanja</a>
+          <a href="planner.html" class="nav-link active">Jadwal</a>
+          <a href="profile.html" class="nav-link">Profil</a>
+        </div>
+        <div class="user-info">
+          <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">🌙</button>
+          <a href="add.html" class="btn btn-primary btn-sm">+ Buat</a>
+        </div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div class="page-title">
+          <h2>Meal Planner</h2>
+          <p>Rencanakan menu masakan Anda.</p>
+        </div>
+      </div>
+      <div class="planner-container" id="plannerGrid"></div>
+    </div>
+    <script src="/eel.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/planner.js"></script>
+  </body>
+</html>

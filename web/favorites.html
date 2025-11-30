@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Favorit Saya - Buku Resep Digital</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="navbar">
+      <div class="logo">🍽️ Buku Resep Digital</div>
+      <div class="user-info">
+        <a href="index.html" class="btn btn-secondary">Kembali ke Beranda</a>
+        <button onclick="logout()" class="btn btn-danger">Logout</button>
+      </div>
+    </div>
+    <div class="container">
+      <h2 style="margin-bottom: 20px; text-align: center; color: #444">Resep Favorit Saya ❤️</h2>
+      <div class="card-grid" id="favList"></div>
+    </div>
+    <script src="/eel.js"></script>
+    <script src="js/favorites.js"></script>
+  </body>
+</html>

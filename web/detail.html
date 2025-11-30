@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Detail Resep</title>
+    <link rel="shortcut icon" href="images/buku resep digi.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  </head>
+  <body>
+    <div class="area">
+      <ul class="circles">
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+      </ul>
+    </div>
+
+    <div class="navbar no-print">
+      <div class="navbar-inner">
+        <div class="logo">
+          <div class="logo-box">🍽️</div>
+          <span>Buku Resep Digital</span>
+        </div>
+        <div class="user-info">
+          <div class="dropdown">
+            <button class="theme-btn" onclick="toggleNotifications()" style="position: relative">
+              🔔
+              <span id="notifBadge" class="notif-badge" style="display: none">0</span>
+            </button>
+            <div id="notifDropdown" class="dropdown-content"></div>
+          </div>
+          <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">🌙</button>
+          <a href="index.html" class="nav-link">Kembali</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="content-box">
+        <div style="text-align: center; margin-bottom: 40px">
+          <img id="img" style="width: 100%; height: 350px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; box-shadow: var(--shadow-md)" onerror="this.src='images/default_user.png'" />
+          <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 10px">
+            <span class="meta-badge" style="position: static; color: var(--text-main); background: var(--border)">⭐ <span id="avgRating">0.0</span></span>
+            <span class="meta-badge" style="position: static; color: var(--text-main); background: var(--border)">⏱️ <span id="time">30</span> Menit</span>
+            <span class="meta-badge" style="position: static; color: var(--text-main); background: var(--border)">🍽️ <span id="servingsBadge">1</span> Porsi</span>
+          </div>
+          <h1 id="title" style="font-size: 32px; font-weight: 800; color: var(--text-main); margin-bottom: 5px"></h1>
+          <p style="color: var(--text-muted); font-size: 14px">Oleh: <span id="authorName" style="font-weight: 600; color: var(--primary)">User</span></p>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 40px" class="no-print">
+          <button onclick="startCookMode()" class="btn btn-primary" style="padding: 12px 30px; border-radius: 50px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4)">🔥 Mulai Mode Masak</button>
+          <button onclick="openPlanModal()" class="btn btn-secondary" style="border-radius: 50px">📅 Jadwalkan</button>
+          <button onclick="openCollectionModal()" class="btn btn-secondary" style="border-radius: 50px">📂 Simpan ke Koleksi</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 40px; margin-bottom: 40px">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 20px">
+              <h3 style="font-size: 18px; font-weight: 700; color: var(--text-main)">🛒 Bahan</h3>
+              <div class="portion-control">
+                <button class="portion-btn" onclick="updatePortion(-1)">-</button>
+                <span id="portionDisplay" style="font-weight: bold; font-size: 14px; min-width: 20px; text-align: center">1</span>
+                <button class="portion-btn" onclick="updatePortion(1)">+</button>
+              </div>
+            </div>
+            <ul id="ingredientList" style="list-style: none; padding: 0; color: var(--text-main)"></ul>
+            <button onclick="addCheckedToShopping()" class="btn btn-primary btn-sm btn-block no-print" style="margin-top: 15px">+ Ke Belanjaan</button>
+          </div>
+          <div>
+            <h3 style="font-size: 18px; font-weight: 700; border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 20px; color: var(--text-main)">🍳 Instruksi</h3>
+            <div id="desc" style="white-space: pre-line; line-height: 1.8; color: var(--text-main)"></div>
+          </div>
+        </div>
+
+        <div class="recook-section no-print">
+          <div class="recook-header"><h3 style="font-size: 18px; font-weight: 700; color: var(--text-main)">📸 Hasil Recook</h3></div>
+          <div class="recook-grid" id="recookList">
+            <label class="recook-upload"
+              ><span>📷</span>
+              <div style="font-size: 12px">Upload Foto</div>
+              <input type="file" id="recookImg" style="display: none" accept="image/*" onchange="uploadRecook()"
+            /></label>
+          </div>
+        </div>
+
+        <div class="no-print" style="background: var(--bg-body); padding: 30px; border-radius: 12px; margin-top: 30px">
+          <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--text-main)">Ulasan</h3>
+          <div style="display: flex; gap: 10px; margin-bottom: 20px">
+            <select id="inputRating" class="form-control" style="width: 100px">
+              <option value="5">5 ⭐</option>
+              <option value="4">4 ⭐</option>
+              <option value="3">3 ⭐</option>
+              <option value="2">2 ⭐</option>
+              <option value="1">1 ⭐</option>
+            </select>
+            <input type="text" id="inputComment" class="form-control" placeholder="Tulis ulasan..." />
+            <button onclick="submitReview()" class="btn btn-primary">Kirim</button>
+          </div>
+          <div id="reviewList"></div>
+        </div>
+
+        <div class="no-print" style="display: flex; justify-content: center; gap: 15px; margin-top: 50px; flex-wrap: wrap">
+          <button id="favBtn" onclick="toggleFavDetail()" class="btn btn-secondary">Simpan Favorit</button>
+          <button onclick="shareRecipe()" class="btn btn-secondary">🔗 Bagikan</button>
+          <button onclick="window.print()" class="btn btn-secondary">🖨️ Cetak</button>
+          <button id="editBtn" onclick="goToEdit()" class="btn btn-secondary" style="display: none">Edit</button>
+          <button id="deleteBtn" onclick="deleteRecipe()" class="btn btn-danger" style="display: none">Hapus</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="planModal" class="modal-overlay">
+      <div class="modal-box">
+        <h3 class="modal-title">Jadwalkan Masak</h3>
+        <div class="modal-form-group">
+          <label>Pilih Hari</label>
+          <select id="planDay" class="form-control">
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+            <option value="Jumat">Jumat</option>
+            <option value="Sabtu">Sabtu</option>
+            <option value="Minggu">Minggu</option>
+          </select>
+        </div>
+        <div class="modal-form-group">
+          <label>Waktu Makan</label>
+          <select id="planTime" class="form-control">
+            <option value="Pagi">Pagi</option>
+            <option value="Siang">Siang</option>
+            <option value="Malam">Malam</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px">
+          <button onclick="closePlanModal()" class="btn btn-secondary btn-block">Batal</button>
+          <button onclick="savePlan()" class="btn btn-primary btn-block">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="collectionModal" class="modal-overlay">
+      <div class="modal-box">
+        <h3 class="modal-title">Simpan ke Koleksi</h3>
+        <div id="collectionList" class="modal-list-container"></div>
+        <div style="margin-top: 15px">
+          <button onclick="createNewCollectionFromModal()" class="btn btn-secondary btn-block" style="margin-bottom: 10px">+ Buat Koleksi Baru</button>
+          <button onclick="closeCollectionModal()" class="btn btn-danger btn-block">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cookModeOverlay" class="cook-mode-overlay">
+      <button class="btn-cook-close" onclick="closeCookMode()">&times;</button>
+      <div class="cook-step-container">
+        <h2 id="cookStepNumber">LANGKAH 1</h2>
+        <p id="cookStepText" style="font-size: 24px; margin: 20px 0">...</p>
+        <div class="cook-timer-wrapper">
+          <div class="circular-timer" id="circularTimer">
+            <div class="inner-circle"><span id="cookTimerDisplay">00:00</span></div>
+          </div>
+          <div class="cook-timer-inputs">
+            <input type="number" id="manualTimerInput" placeholder="Menit" min="1" style="width: 60px; padding: 5px; border-radius: 8px; border: none; text-align: center" />
+            <button onclick="setManualTimer()" class="btn-timer-chip">Set</button>
+          </div>
+          <div class="cook-timer-actions" style="margin-top: 15px">
+            <button onclick="toggleCookTimer()" id="btnCookTimerToggle" class="btn-timer-action">Mulai</button>
+            <button onclick="resetCookTimer()" class="btn-timer-action red">Reset</button>
+          </div>
+        </div>
+        <div class="cook-controls" style="margin-top: 30px">
+          <button id="btnPrevStep" class="btn-cook-nav" onclick="changeStep(-1)">Kembali</button>
+          <button id="btnNextStep" class="btn-cook-nav" onclick="changeStep(1)">Lanjut</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/eel.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/detail.js"></script>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit Resep</title>
+    <link rel="shortcut icon" href="images/buku resep digi.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="logo">
+          <div class="logo-box">🍽️</div>
+          <span>Buku Resep Digital</span>
+        </div>
+        <div class="nav-menu"><a href="index.html" class="nav-link">Kembali</a></div>
+        <div class="user-info"><button id="themeToggle" class="theme-btn" onclick="toggleTheme()">🌙</button></div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div class="page-title"><h2>Edit Resep</h2></div>
+      </div>
+      <div class="content-box">
+        <div class="form-group"><label>Judul</label><input type="text" id="title" class="form-control" /></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+          <div class="form-group">
+            <label>Kategori</label
+            ><select id="category" class="form-control">
+              <option value="Makanan">Makanan</option>
+              <option value="Minuman">Minuman</option>
+              <option value="Cemilan">Cemilan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Kesulitan</label
+            ><select id="difficulty" class="form-control">
+              <option value="Mudah">Mudah</option>
+              <option value="Sedang">Sedang</option>
+              <option value="Sulit">Sulit</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+          <div class="form-group"><label>Waktu (Menit)</label><input type="number" id="time" class="form-control" /></div>
+          <div class="form-group"><label>Porsi</label><input type="number" id="servings" class="form-control" /></div>
+        </div>
+        <div class="form-group"><label>Foto</label><input type="file" id="image" class="form-control" /></div>
+        <div class="form-group"><label>Bahan</label><textarea id="ingredients" class="form-control" style="height: 120px"></textarea></div>
+        <div class="form-group"><label>Cara Membuat</label><textarea id="desc" class="form-control" style="height: 120px"></textarea></div>
+        <div style="text-align: right"><button class="btn btn-primary" onclick="saveChanges()">Simpan</button></div>
+      </div>
+    </div>
+    <script src="/eel.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/edit.js"></script>
+  </body>
+</html>

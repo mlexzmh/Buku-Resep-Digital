@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Panel</title>
+    <link rel="shortcut icon" href="images/buku resep digi.ico" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="admin-wrapper">
+      <aside class="sidebar">
+        <div class="brand"><span>🍽️</span> Admin Panel</div>
+        <div class="menu-label">Menu Utama</div>
+        <a class="nav-item active" onclick="switchTab('dashboard', this)"><span class="nav-icon">📊</span> Dashboard</a>
+        <a class="nav-item" onclick="switchTab('users', this)"><span class="nav-icon">👥</span> Pengguna</a>
+        <a class="nav-item" onclick="switchTab('recipes', this)"><span class="nav-icon">🍲</span> Resep</a>
+        <a class="nav-item" onclick="switchTab('reviews', this)"><span class="nav-icon">💬</span> Ulasan</a>
+        <a class="nav-item" onclick="switchTab('recooks', this)"><span class="nav-icon">📸</span> Recook</a>
+        <button onclick="logout()" class="btn-logout">🚪 Logout</button>
+      </aside>
+
+      <main class="admin-main">
+        <div class="header">
+          <div class="header-title">
+            <h1>Dashboard Overview</h1>
+            <p>Pantau aktivitas aplikasi Buku Resep Digital.</p>
+          </div>
+          <div class="date-badge" id="currentDate"></div>
+        </div>
+
+        <div id="dashboard" class="tab-panel active">
+          <div class="stats-grid">
+            <div class="admin-card">
+              <div class="card-icon-box icon-users">👥</div>
+              <div class="card-info">
+                <h3 id="statUsers">0</h3>
+                <p>Total Pengguna</p>
+              </div>
+            </div>
+            <div class="admin-card">
+              <div class="card-icon-box icon-recipes">🍲</div>
+              <div class="card-info">
+                <h3 id="statRecipes">0</h3>
+                <p>Total Resep</p>
+              </div>
+            </div>
+            <div class="admin-card">
+              <div class="card-icon-box icon-reviews">💬</div>
+              <div class="card-info">
+                <h3 id="statReviews">0</h3>
+                <p>Total Ulasan</p>
+              </div>
+            </div>
+            <div class="admin-card">
+              <div class="card-icon-box icon-recooks">📸</div>
+              <div class="card-info">
+                <h3 id="statRecooks">0</h3>
+                <p>Foto Recook</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>📊 Kategori Resep</h3>
+              <canvas id="recipeChart"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>👥 Status Pengguna</h3>
+              <canvas id="userChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div id="users" class="tab-panel">
+          <div class="section-header">
+            <h3>Daftar Pengguna</h3>
+            <div class="search-box"><input type="text" oninput="filterTable('tableUsers', this.value)" placeholder="Cari user..." /></div>
+          </div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Profil</th>
+                  <th>Role</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableUsers"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="recipes" class="tab-panel">
+          <div class="section-header">
+            <h3>Daftar Resep</h3>
+            <div class="search-box"><input type="text" oninput="filterTable('tableRecipes', this.value)" placeholder="Cari resep..." /></div>
+          </div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Foto</th>
+                  <th>Info Resep</th>
+                  <th>Penulis</th>
+                  <th>Rating</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableRecipes"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="reviews" class="tab-panel">
+          <div class="section-header"><h3>Semua Ulasan</h3></div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Resep</th>
+                  <th>Komentar</th>
+                  <th>Rating</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableReviews"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="recooks" class="tab-panel">
+          <div class="section-header"><h3>Galeri Recook</h3></div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Resep</th>
+                  <th>Foto</th>
+                  <th>Komentar</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableRecooks"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/eel.js"></script>
+    <script>
+      document.getElementById("currentDate").innerText = new Date().toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+      let recipeChartInstance = null;
+      let userChartInstance = null;
+
+      async function loadData() {
+        let users = await eel.admin_get_all_users()();
+        document.getElementById("statUsers").innerText = users.length;
+        let userHtml = "";
+        let roleCounts = { Admin: 0, User: 0 };
+
+        users.forEach((u) => {
+          if (u.role === "admin") roleCounts["Admin"]++;
+          else roleCounts["User"]++;
+          let roleBadge = u.role === "admin" ? '<span class="badge admin">Admin</span>' : '<span class="badge user">User</span>';
+          let btnDelete = u.role === "admin" ? "-" : `<button onclick="banUser('${u.username}')" class="btn-delete">Hapus</button>`;
+          userHtml += `<tr><td>#${u.id}</td><td><div class="user-mini"><img src="images/${u.profile_pic}" class="avatar-xs" onerror="this.src='images/default_user.png'"><div><strong>${
+            u.fullname || u.username
+          }</strong><br><small style="color:#94a3b8">@${u.username}</small></div></div></td><td>${roleBadge}</td><td>${btnDelete}</td></tr>`;
+        });
+        document.getElementById("tableUsers").innerHTML = userHtml;
+
+        let recipes = await eel.admin_get_all_recipes()();
+        document.getElementById("statRecipes").innerText = recipes.length;
+        let recipeHtml = "";
+        let catCounts = {};
+
+        recipes.forEach((r) => {
+          catCounts[r.category] = (catCounts[r.category] || 0) + 1;
+          let rating = r.rating ? `⭐ ${parseFloat(r.rating).toFixed(1)}` : "New";
+          recipeHtml += `<tr><td>#${r.id}</td><td><img src="images/${r.image}" class="recipe-thumb" onerror="this.src='images/default_user.png'"></td><td><strong>${r.title}</strong><br><small>${r.category}</small></td><td>@${r.author}</td><td>${rating}</td><td><button onclick="deleteRecipe(${r.id})" class="btn-delete">Hapus</button></td></tr>`;
+        });
+        document.getElementById("tableRecipes").innerHTML = recipeHtml;
+
+        renderCharts(catCounts, roleCounts);
+
+        let reviews = await eel.admin_get_all_reviews()();
+        document.getElementById("statReviews").innerText = reviews.length;
+        let revHtml = "";
+        reviews.forEach((r) => {
+          revHtml += `<tr><td>@${r.username}</td><td>${r.recipe_title}</td><td>"${r.comment}"</td><td>⭐ ${r.rating}</td><td><button onclick="deleteReview(${r.id})" class="btn-delete">Hapus</button></td></tr>`;
+        });
+        document.getElementById("tableReviews").innerHTML = revHtml;
+
+        let recooks = await eel.admin_get_all_recooks()();
+        document.getElementById("statRecooks").innerText = recooks.length;
+        let recHtml = "";
+        recooks.forEach((r) => {
+          recHtml += `<tr><td>@${r.username}</td><td>${r.recipe_title}</td><td><img src="images/${r.image}" class="recipe-thumb"></td><td>"${r.comment}"</td><td><button onclick="deleteRecook(${r.id})" class="btn-delete">Hapus</button></td></tr>`;
+        });
+        document.getElementById("tableRecooks").innerHTML = recHtml;
+      }
+
+      function renderCharts(catData, roleData) {
+        const ctx1 = document.getElementById("recipeChart").getContext("2d");
+        if (recipeChartInstance) recipeChartInstance.destroy();
+        recipeChartInstance = new Chart(ctx1, {
+          type: "doughnut",
+          data: {
+            labels: Object.keys(catData),
+            datasets: [
+              {
+                data: Object.values(catData),
+                backgroundColor: ["#f59e0b", "#3b82f6", "#10b981", "#ef4444", "#8b5cf6"],
+                borderWidth: 0,
+              },
+            ],
+          },
+          options: { responsive: true, plugins: { legend: { position: "right" } } },
+        });
+
+        const ctx2 = document.getElementById("userChart").getContext("2d");
+        if (userChartInstance) userChartInstance.destroy();
+        userChartInstance = new Chart(ctx2, {
+          type: "bar",
+          data: {
+            labels: Object.keys(roleData),
+            datasets: [
+              {
+                label: "Jumlah",
+                data: Object.values(roleData),
+                backgroundColor: ["#ef4444", "#10b981"],
+                borderRadius: 5,
+              },
+            ],
+          },
+          options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
+        });
+      }
+
+      function switchTab(tabId, btn) {
+        document.querySelectorAll(".tab-panel").forEach((el) => el.classList.remove("active"));
+        document.getElementById(tabId).classList.add("active");
+        document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+        btn.classList.add("active");
+      }
+
+      function filterTable(tableId, keyword) {
+        let filter = keyword.toUpperCase();
+        let tr = document.getElementById(tableId).getElementsByTagName("tr");
+        for (let i = 0; i < tr.length; i++) {
+          let td = tr[i].innerText;
+          if (td.toUpperCase().indexOf(filter) > -1) tr[i].style.display = "";
+          else tr[i].style.display = "none";
+        }
+      }
+
+      async function banUser(u) {
+        if (confirm("Hapus user ini permanen?")) {
+          await eel.admin_delete_user(u)();
+          loadData();
+        }
+      }
+      async function deleteRecipe(id) {
+        if (confirm("Hapus resep ini?")) {
+          await eel.delete_recipe(id)();
+          loadData();
+        }
+      }
+      async function deleteReview(id) {
+        if (confirm("Hapus ulasan ini?")) {
+          await eel.admin_delete_review(id)();
+          loadData();
+        }
+      }
+      async function deleteRecook(id) {
+        if (confirm("Hapus recook ini?")) {
+          await eel.admin_delete_recook(id)();
+          loadData();
+        }
+      }
+      function logout() {
+        localStorage.clear();
+        window.location.href = "login.html";
+      }
+      loadData();
+    </script>
+  </body>
+</html>
