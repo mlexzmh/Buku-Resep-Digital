@@ -5,14 +5,15 @@ function getRecipeIdFromUrl() {
 let CURRENT_RECIPE_ID = null;
 const username = localStorage.getItem("username");
 let baseIngredients = [],
+  currentServings = 1,
   baseServings = 1,
-  currentServings = 1;
-let recipeSteps = [],
+  recipeSteps = [],
   currentStepIndex = 0;
-let cookTimerInterval,
-  totalTime = 0,
-  timeLeft = 0,
-  isCookTimerRunning = false;
+
+let cookTimerInterval;
+let totalTime = 0;
+let timeLeft = 0;
+let isCookTimerRunning = false;
 
 async function loadDetail() {
   let id = getRecipeIdFromUrl();
@@ -29,13 +30,10 @@ async function loadDetail() {
     document.getElementById("time").innerText = data.cooking_time || "??";
     document.getElementById("avgRating").innerText = await eel.get_rating_avg(CURRENT_RECIPE_ID)();
 
-    // SIMPAN PORSI DASAR
     baseServings = data.servings || 1;
     currentServings = baseServings;
-    document.getElementById("servingsBadge").innerText = baseServings;
     document.getElementById("portionDisplay").innerText = baseServings;
 
-    // SIMPAN BAHAN DASAR UNTUK DIHITUNG
     let ingText = data.ingredients || "";
     baseIngredients = ingText.split("\n").filter((i) => i.trim() !== "");
     renderIngredients(baseIngredients);
@@ -50,9 +48,7 @@ async function loadDetail() {
     }
     if (username) {
       let favIds = await eel.get_my_favorite_ids(username)();
-      if (Array.isArray(favIds) && favIds.includes(CURRENT_RECIPE_ID)) {
-        document.getElementById("favBtn").innerText = "Hapus Favorit";
-      }
+      if (favIds.includes(CURRENT_RECIPE_ID)) document.getElementById("favBtn").innerText = "Hapus Favorit";
     }
     loadReviews();
     loadRecooks();
@@ -62,30 +58,20 @@ async function loadDetail() {
   }
 }
 
-// --- LOGIKA HITUNG TAKARAN (KEMBALI ADA) ---
 function updatePortion(change) {
   let newServings = currentServings + change;
-  if (newServings < 1) return; // Minimal 1 porsi
+  if (newServings < 1) return;
   currentServings = newServings;
-
-  // Update Tampilan Angka Porsi
   document.getElementById("portionDisplay").innerText = currentServings;
-  document.getElementById("servingsBadge").innerText = currentServings;
-
-  // Hitung Rasio Bahan
   let ratio = currentServings / baseServings;
-
-  // Kalikan semua angka di dalam bahan
-  let scaledIngredients = baseIngredients.map((ing) => {
-    return ing.replace(/(\d+([.,]\d+)?)/g, (match) => {
-      let num = parseFloat(match.replace(",", "."));
-      let scaled = num * ratio;
-      // Format desimal agar rapi (misal 1.5, bukan 1.50000)
-      return parseFloat(scaled.toFixed(1)).toString().replace(".", ",");
-    });
-  });
-
-  renderIngredients(scaledIngredients);
+  let scaled = baseIngredients.map((ing) =>
+    ing.replace(/(\d+([.,]\d+)?)/g, (m) =>
+      parseFloat((parseFloat(m.replace(",", ".")) * ratio).toFixed(1))
+        .toString()
+        .replace(".", ",")
+    )
+  );
+  renderIngredients(scaled);
 }
 
 function renderIngredients(list) {
@@ -99,60 +85,6 @@ function renderIngredients(list) {
   document.getElementById("ingredientList").innerHTML = html;
 }
 
-async function openCollectionModal() {
-  document.getElementById("collectionModal").style.display = "flex";
-  const list = document.getElementById("collectionList");
-  list.innerHTML = "<p style='color:gray; font-size:12px;'>Memuat...</p>";
-  let cols = await eel.get_my_collections(username)();
-  list.innerHTML = "";
-  if (cols.length === 0) {
-    list.innerHTML = "<p style='text-align:center; padding:10px;'>Belum punya koleksi.</p>";
-  } else {
-    cols.forEach((c) => {
-      list.innerHTML += `<div class="modal-list-item" onclick="saveToCollection(${c.id})"><span>📁 ${c.name}</span><span style="font-size:12px; color:var(--primary);">Simpan</span></div>`;
-    });
-  }
-}
-function closeCollectionModal() {
-  document.getElementById("collectionModal").style.display = "none";
-}
-async function saveToCollection(colId) {
-  let res = await eel.add_to_collection(colId, CURRENT_RECIPE_ID)();
-  if (res === "success") {
-    alert("Berhasil disimpan!");
-    closeCollectionModal();
-  } else if (res === "exists") {
-    alert("Resep sudah ada di koleksi ini.");
-  }
-}
-async function createNewCollectionFromModal() {
-  let name = prompt("Nama Koleksi Baru:");
-  if (name) {
-    await eel.create_collection(username, name)();
-    openCollectionModal();
-  }
-}
-
-function openPlanModal() {
-  if (!username) {
-    alert("Login dulu");
-    return;
-  }
-  document.getElementById("planModal").style.display = "flex";
-}
-function closePlanModal() {
-  document.getElementById("planModal").style.display = "none";
-}
-async function savePlan() {
-  let d = document.getElementById("planDay").value;
-  let t = document.getElementById("planTime").value;
-  let res = await eel.plan_add(username, CURRENT_RECIPE_ID, d, t)();
-  if (res === "success") {
-    alert("Berhasil dijadwalkan!");
-    closePlanModal();
-  } else alert("Gagal menyimpan jadwal.");
-}
-
 function setManualTimer() {
   let val = document.getElementById("manualTimerInput").value;
   if (val && val > 0) {
@@ -162,6 +94,7 @@ function setManualTimer() {
     updateCircularProgress();
   }
 }
+
 function toggleCookTimer() {
   let btn = document.getElementById("btnCookTimerToggle");
   if (isCookTimerRunning) {
@@ -179,7 +112,12 @@ function toggleCookTimer() {
         clearInterval(cookTimerInterval);
         isCookTimerRunning = false;
         btn.innerText = "Mulai";
-        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ["#f59e0b", "#ef4444", "#10b981"] });
+        confetti({
+          particleCount: 150,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#f59e0b", "#ef4444", "#10b981"],
+        });
         alert("Waktu Habis! Masakan Siap! 🎉");
       }
     }, 1000);
@@ -187,6 +125,7 @@ function toggleCookTimer() {
     btn.innerText = "Pause";
   }
 }
+
 function resetCookTimer() {
   clearInterval(cookTimerInterval);
   isCookTimerRunning = false;
@@ -195,15 +134,21 @@ function resetCookTimer() {
   updateCookTimerDisplay();
   updateCircularProgress();
   document.getElementById("btnCookTimerToggle").innerText = "Mulai";
+  document.getElementById("manualTimerInput").value = "";
 }
+
 function updateCookTimerDisplay() {
   let m = Math.floor(timeLeft / 60);
   let s = timeLeft % 60;
   document.getElementById("cookTimerDisplay").innerText = `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 }
+
 function updateCircularProgress() {
   let percentage = 0;
-  if (totalTime > 0) percentage = ((totalTime - timeLeft) / totalTime) * 360;
+  if (totalTime > 0) {
+    percentage = ((totalTime - timeLeft) / totalTime) * 360;
+  }
+
   document.getElementById("circularTimer").style.background = `conic-gradient(#444 ${percentage}deg, var(--primary) ${percentage}deg)`;
 }
 
@@ -257,6 +202,41 @@ function updateCookModal() {
   }
 }
 
+function openPlanModal() {
+  if (!username) {
+    alert("Login dulu");
+    return;
+  }
+  document.getElementById("planModal").style.display = "flex";
+}
+function closePlanModal() {
+  document.getElementById("planModal").style.display = "none";
+}
+async function savePlan() {
+  let d = document.getElementById("planDay").value,
+    t = document.getElementById("planTime").value;
+  let res = await eel.plan_add(username, CURRENT_RECIPE_ID, d, t)();
+  if (res === "success") {
+    alert("Berhasil!");
+    closePlanModal();
+  } else alert("Gagal");
+}
+
+async function addToCollection() {
+  let cols = await eel.get_my_collections(username)();
+  if (cols.length === 0) {
+    alert("Buat koleksi dulu di Profil!");
+    return;
+  }
+  let list = "Pilih ID Koleksi:\n";
+  cols.forEach((c) => (list += `[${c.id}] ${c.name}\n`));
+  let cid = prompt(list);
+  if (cid) {
+    let res = await eel.add_to_collection(parseInt(cid), CURRENT_RECIPE_ID)();
+    alert(res === "exists" ? "Sudah ada!" : "Tersimpan!");
+  }
+}
+
 async function loadReviews() {
   let reviews = await eel.get_recipe_reviews(CURRENT_RECIPE_ID)();
   let container = document.getElementById("reviewList");
@@ -271,15 +251,31 @@ async function loadReviews() {
     }
     container.innerHTML += `<div class="comment-box"><div style="display:flex;justify-content:space-between;"><strong>${r.username} ${"⭐".repeat(r.rating)}</strong><small>${r.created_at}</small></div><p>${
       r.comment
-    }</p><button class="btn-reply" onclick="sendComment(${r.id})">Balas</button>${repliesHtml}</div>`;
+    }</p><button class="btn-reply" onclick="replyComment(${r.id})">Balas</button>${repliesHtml}</div>`;
   });
 }
 
-async function sendComment(parentId = null) {
-  let txt = parentId ? prompt("Balasan:") : document.getElementById("mainComment").value;
+// FIX: Nama fungsi disamakan dengan HTML (submitReview)
+async function submitReview() {
+  if (!username) {
+    alert("Login dulu");
+    return;
+  }
+  let r = document.getElementById("inputRating").value,
+    c = document.getElementById("inputComment").value;
+  if (!c) {
+    alert("Isi komentar");
+    return;
+  }
+  await eel.add_new_review(CURRENT_RECIPE_ID, username, parseInt(r), c)();
+  document.getElementById("inputComment").value = "";
+  loadReviews();
+}
+
+async function replyComment(parentId) {
+  let txt = prompt("Balasan Anda:");
   if (!txt) return;
   await eel.add_new_review(CURRENT_RECIPE_ID, username, 0, txt, parentId)();
-  if (!parentId) document.getElementById("mainComment").value = "";
   loadReviews();
 }
 
